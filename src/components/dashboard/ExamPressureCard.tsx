@@ -1,4 +1,5 @@
 import { CloudLightning, ArrowRight } from 'lucide-react';
+import { useMemo } from 'react';
 import { useWellness } from '../../context/WellnessContext';
 import { cn } from '../../lib/utils';
 
@@ -32,21 +33,30 @@ const EXAM_TIPS: Record<string, string[]> = {
 
 export function ExamPressureCard() {
   const { entries } = useWellness();
-  const analyzed = entries
-    .filter(e => e.aiAnalysis)
-    .toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  if (analyzed.length < 2) return null;
+  const forecastData = useMemo(() => {
+    const analyzed = entries
+      .filter(e => e.aiAnalysis)
+      .toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  const recent = analyzed.slice(0, 3);
-  const avgStress = recent.reduce((s, e) => s + e.stressLevel, 0) / recent.length;
-  const avgScore = recent.reduce((s, e) => s + (e.aiAnalysis?.mentalScore ?? 50), 0) / recent.length;
-  const pressureScore = Math.round(avgStress * 10 * 0.6 + (100 - avgScore) * 0.4);
+    if (analyzed.length < 2) return null;
 
-  const examCount: Record<string, number> = {};
-  for (const e of entries) examCount[e.examFocus] = (examCount[e.examFocus] ?? 0) + 1;
-  const topExam = Object.entries(examCount).toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? 'NEET';
-  const tips = EXAM_TIPS[topExam] ?? EXAM_TIPS.NEET;
+    const recent = analyzed.slice(0, 3);
+    const avgStress = recent.reduce((s, e) => s + e.stressLevel, 0) / recent.length;
+    const avgScore = recent.reduce((s, e) => s + (e.aiAnalysis?.mentalScore ?? 50), 0) / recent.length;
+    const pressureScore = Math.round(avgStress * 10 * 0.6 + (100 - avgScore) * 0.4);
+
+    const examCount: Record<string, number> = {};
+    for (const e of entries) examCount[e.examFocus] = (examCount[e.examFocus] ?? 0) + 1;
+    const topExam = Object.entries(examCount).toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? 'NEET';
+    const tips = EXAM_TIPS[topExam] ?? EXAM_TIPS.NEET;
+
+    return { pressureScore, topExam, tips };
+  }, [entries]);
+
+  if (!forecastData) return null;
+
+  const { pressureScore, topExam, tips } = forecastData;
 
   const forecast =
     pressureScore >= 75 ? { label: 'Storm front', tone: 'text-crimson', ring: 'border-crimson/20', bar: 'from-crimson to-ember' } :

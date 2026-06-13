@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { TrendingUp, TrendingDown, MoveRight, ChartLine } from 'lucide-react';
 import { useWellness } from '../../context/WellnessContext';
 import { computeStats, getEmotionLabel, getEmotionEmoji, cn } from '../../lib/utils';
@@ -12,8 +13,57 @@ const TOOLTIP_STYLE = { background: 'rgba(21,19,30,0.96)', border: '1px solid #3
 
 export function InsightsView() {
   const { entries, setView } = useWellness();
-  const stats = computeStats(entries);
-  const analyzed = entries.filter(e => e.aiAnalysis);
+  const stats = useMemo(() => computeStats(entries), [entries]);
+
+  const derived = useMemo(() => {
+    const analyzed = entries.filter(e => e.aiAnalysis);
+
+    const last7 = analyzed
+      .toSorted((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .slice(-7)
+      .map(e => ({
+        date: format(parseISO(e.date), 'MMM d'),
+        score: e.aiAnalysis!.mentalScore,
+        mood: e.moodScore * 10,
+        stress: e.stressLevel * 10,
+      }));
+
+    const emotionCount: Partial<Record<EmotionType, number>> = {};
+    for (const e of analyzed) {
+      if (e.aiAnalysis) emotionCount[e.aiAnalysis.detectedEmotion] = (emotionCount[e.aiAnalysis.detectedEmotion] ?? 0) + 1;
+    }
+    const emotionData = Object.entries(emotionCount)
+      .toSorted((a, b) => b[1] - a[1])
+      .map(([emotion, count]) => ({
+        emotion: getEmotionLabel(emotion as EmotionType),
+        emoji: getEmotionEmoji(emotion as EmotionType),
+        count,
+        pct: Math.round((count / analyzed.length) * 100),
+      }));
+
+    const riskCount = { low: 0, medium: 0, high: 0, critical: 0 };
+    for (const e of analyzed) if (e.aiAnalysis) riskCount[e.aiAnalysis.riskLevel]++;
+    const riskData = [
+      { name: 'Steady', value: riskCount.low, color: '#6fb79b' },
+      { name: 'Some weight', value: riskCount.medium, color: '#f6a345' },
+      { name: 'Heavy', value: riskCount.high, color: '#e8623d' },
+      { name: 'Reach out', value: riskCount.critical, color: '#d6455d' },
+    ].filter(d => d.value > 0);
+
+    const radarData = [
+      { subject: 'Wellness', value: stats.averageMentalScore },
+      { subject: 'Mood', value: stats.averageMood * 10 },
+      { subject: 'Energy', value: Math.round(analyzed.reduce((s, e) => s + e.energyLevel * 10, 0) / (analyzed.length || 1)) },
+      { subject: 'Calm', value: 100 - stats.averageStress * 10 },
+      { subject: 'Rhythm', value: Math.min(100, stats.streak * 14) },
+    ];
+
+    const themeCount: Record<string, number> = {};
+    for (const e of analyzed) for (const t of e.aiAnalysis?.keyThemes ?? []) themeCount[t] = (themeCount[t] ?? 0) + 1;
+    const topThemes = Object.entries(themeCount).toSorted((a, b) => b[1] - a[1]).slice(0, 8);
+
+    return { analyzed, last7, emotionData, riskData, radarData, topThemes };
+  }, [entries, stats]);
 
   if (entries.length < 2) {
     return (
@@ -30,49 +80,7 @@ export function InsightsView() {
     );
   }
 
-  const last7 = analyzed
-    .toSorted((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-    .slice(-7)
-    .map(e => ({
-      date: format(parseISO(e.date), 'MMM d'),
-      score: e.aiAnalysis!.mentalScore,
-      mood: e.moodScore * 10,
-      stress: e.stressLevel * 10,
-    }));
-
-  const emotionCount: Partial<Record<EmotionType, number>> = {};
-  for (const e of analyzed) {
-    if (e.aiAnalysis) emotionCount[e.aiAnalysis.detectedEmotion] = (emotionCount[e.aiAnalysis.detectedEmotion] ?? 0) + 1;
-  }
-  const emotionData = Object.entries(emotionCount)
-    .toSorted((a, b) => b[1] - a[1])
-    .map(([emotion, count]) => ({
-      emotion: getEmotionLabel(emotion as EmotionType),
-      emoji: getEmotionEmoji(emotion as EmotionType),
-      count,
-      pct: Math.round((count / analyzed.length) * 100),
-    }));
-
-  const riskCount = { low: 0, medium: 0, high: 0, critical: 0 };
-  for (const e of analyzed) if (e.aiAnalysis) riskCount[e.aiAnalysis.riskLevel]++;
-  const riskData = [
-    { name: 'Steady', value: riskCount.low, color: '#6fb79b' },
-    { name: 'Some weight', value: riskCount.medium, color: '#f6a345' },
-    { name: 'Heavy', value: riskCount.high, color: '#e8623d' },
-    { name: 'Reach out', value: riskCount.critical, color: '#d6455d' },
-  ].filter(d => d.value > 0);
-
-  const radarData = [
-    { subject: 'Wellness', value: stats.averageMentalScore },
-    { subject: 'Mood', value: stats.averageMood * 10 },
-    { subject: 'Energy', value: Math.round(analyzed.reduce((s, e) => s + e.energyLevel * 10, 0) / (analyzed.length || 1)) },
-    { subject: 'Calm', value: 100 - stats.averageStress * 10 },
-    { subject: 'Rhythm', value: Math.min(100, stats.streak * 14) },
-  ];
-
-  const themeCount: Record<string, number> = {};
-  for (const e of analyzed) for (const t of e.aiAnalysis?.keyThemes ?? []) themeCount[t] = (themeCount[t] ?? 0) + 1;
-  const topThemes = Object.entries(themeCount).toSorted((a, b) => b[1] - a[1]).slice(0, 8);
+  const { analyzed, last7, emotionData, riskData, radarData, topThemes } = derived;
 
   const summaryCards = [
     { label: 'Avg wellness', value: `${stats.averageMentalScore}`, tone: 'text-marigold' },

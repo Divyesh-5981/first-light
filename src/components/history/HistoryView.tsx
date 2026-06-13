@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, ChevronDown, Trash2, ListFilter, BrainCog, AlertTriangle, Sparkles, CalendarRange } from 'lucide-react';
 import { useWellness } from '../../context/WellnessContext';
 import { formatDate, getRiskColor, getRiskLabel, getEmotionLabel, getEmotionEmoji, cn } from '../../lib/utils';
@@ -11,12 +11,18 @@ export function HistoryView() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
 
-  const sortedEntries = entries.toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  const filtered = sortedEntries.filter(e => {
-    if (filter === 'analyzed') return !!e.aiAnalysis;
-    if (filter === 'high-risk') return e.aiAnalysis?.riskLevel === 'high' || e.aiAnalysis?.riskLevel === 'critical';
-    return true;
-  });
+  const sortedEntries = useMemo(
+    () => entries.toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    [entries],
+  );
+  const filtered = useMemo(
+    () => sortedEntries.filter(e => {
+      if (filter === 'analyzed') return !!e.aiAnalysis;
+      if (filter === 'high-risk') return e.aiAnalysis?.riskLevel === 'high' || e.aiAnalysis?.riskLevel === 'critical';
+      return true;
+    }),
+    [sortedEntries, filter],
+  );
 
   if (entries.length === 0) {
     return (

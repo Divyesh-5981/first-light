@@ -102,7 +102,7 @@ export function getEmotionEmoji(emotion: EmotionType): string {
 
 export function calculateStreak(entries: WellnessEntry[]): number {
   if (entries.length === 0) return 0;
-  const sorted = [...entries].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const sorted = entries.toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   let streak = 1;
   for (let i = 1; i < sorted.length; i++) {
     const diff = differenceInDays(parseISO(sorted[i - 1].date), parseISO(sorted[i].date));
@@ -139,7 +139,7 @@ export function computeStats(entries: WellnessEntry[]): WellnessStats {
       emotionCount[e.aiAnalysis.detectedEmotion] = (emotionCount[e.aiAnalysis.detectedEmotion] ?? 0) + 1;
     }
   });
-  const dominantEmotion = Object.entries(emotionCount).sort((a, b) => b[1] - a[1])[0]?.[0] as EmotionType | undefined ?? null;
+  const dominantEmotion = Object.entries(emotionCount).toSorted((a, b) => b[1] - a[1])[0]?.[0] as EmotionType | undefined ?? null;
 
   // Trend
   let riskTrend: 'improving' | 'stable' | 'declining' = 'stable';

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Plus, BookHeart } from 'lucide-react';
 import { useWellness } from '../../context/WellnessContext';
 import { AIResponseCard } from './AIResponseCard';
@@ -5,7 +6,10 @@ import { cn, formatDate, getRiskColor, getRiskLabel } from '../../lib/utils';
 
 export function JournalView() {
   const { entries, setView, lastAnalyzedEntry, viewEntry } = useWellness();
-  const sortedEntries = entries.toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const sortedEntries = useMemo(
+    () => entries.toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    [entries],
+  );
   const latestEntry = lastAnalyzedEntry ?? sortedEntries[0];
 
   if (entries.length === 0) {

@@ -1,4 +1,5 @@
 import { Plus, Flame, ArrowRight, Sparkles, TrendingUp, TrendingDown, Minus, Sunrise } from 'lucide-react';
+import { useMemo } from 'react';
 import { useWellness } from '../../context/WellnessContext';
 import { MentalScoreRing } from './MentalScoreRing';
 import {
@@ -16,21 +17,27 @@ import { format, parseISO } from 'date-fns';
 
 export function Dashboard() {
   const { entries, setView, loadSeedData, viewEntry } = useWellness();
-  const stats = computeStats(entries);
-  const recentEntries = entries
-    .toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 5);
+  const stats = useMemo(() => computeStats(entries), [entries]);
+  const recentEntries = useMemo(
+    () => entries
+      .toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 5),
+    [entries],
+  );
   const latestEntry = recentEntries[0];
   const latestAnalysis = latestEntry?.aiAnalysis;
 
-  const chartData = entries
-    .filter(e => e.aiAnalysis)
-    .toSorted((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-    .slice(-7)
-    .map(e => ({
-      date: format(parseISO(e.date), 'MMM d'),
-      score: e.aiAnalysis?.mentalScore ?? 0,
-    }));
+  const chartData = useMemo(
+    () => entries
+      .filter(e => e.aiAnalysis)
+      .toSorted((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .slice(-7)
+      .map(e => ({
+        date: format(parseISO(e.date), 'MMM d'),
+        score: e.aiAnalysis?.mentalScore ?? 0,
+      })),
+    [entries],
+  );
 
   if (entries.length === 0) {
     return (
