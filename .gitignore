@@ -1,0 +1,46 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Vite Build Output
+/dist
+/dist-ssr
+
+# Vite Cache
+node_modules/.vite
+
+# Environments and Secrets (NEVER commit these)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+*.local
+
+# Testing Artifacts
+/coverage
+
+# Debug and System Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# TypeScript Build Info
+*.tsbuildinfo
+
+# Editor Directories
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

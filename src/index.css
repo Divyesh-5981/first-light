@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+/* ----------------------------------------------------------------------------
+   "First Light" — a calm companion for the long exam night.
+   Design language: the warm hour before dawn. Deep indigo night, warm light
+   sources, a marigold→coral dawn accent, jade for calm. Editorial serif for the
+   reflective voice, a friendly grotesque for UI, mono for instrument readouts.
+---------------------------------------------------------------------------- */
+
+@theme {
+  /* Type roles */
+  --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Surfaces — warm deep night, never cold black */
+  --color-night: #15131e;
+  --color-dusk: #1e1a2b;
+  --color-dusk-2: #2a2440;
+  --color-hairline: #3a3352;
+
+  /* Text */
+  --color-cream: #f4efe8;
+  --color-mist: #b7b0c6;
+  --color-faint: #7d7791;
+
+  /* Dawn accent (the "first light") */
+  --color-marigold: #f6a345;
+  --color-coral: #ef7359;
+  --color-blush: #e87b9a;
+
+  /* States — a calm-to-urgent ramp tuned to the palette */
+  --color-jade: #6fb79b;
+  --color-amberstate: #f0b429;
+  --color-ember: #e8623d;
+  --color-crimson: #d6455d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-night);
+  color: var(--color-cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Display face: optical sizing + soft personality */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
+/* Eyebrow / instrument label */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+/* Tabular instrument numbers */
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* ---------------------------------------------------------------- Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--color-hairline);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: #4a4368; }
+
+::selection {
+  background: rgba(246, 163, 69, 0.28);
+  color: var(--color-cream);
+}
+
+/* --------------------------------------------------- Atmosphere: dawn-night */
+/* A deep indigo night holding a low, warm dawn glow on the horizon. */
+.bg-aurora {
+  position: relative;
+  background:
+    radial-gradient(120% 70% at 50% 118%, rgba(246, 163, 69, 0.10), transparent 60%),
+    radial-gradient(90% 55% at 50% 112%, rgba(239, 115, 89, 0.12), transparent 55%),
+    radial-gradient(60% 50% at 12% 8%, rgba(111, 183, 155, 0.06), transparent),
+    radial-gradient(70% 60% at 88% 0%, rgba(232, 123, 154, 0.05), transparent),
+    var(--color-night);
+  background-attachment: fixed;
+}
+
+/* Surfaces — replaces the old cold "glass" with a warm, quieter panel */
+.glass {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(10px);
+}
+
+.glass-strong {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(14px);
+}
+
+/* Warm glow, spent with restraint (kept old class names for compatibility) */
+.glow-purple {
+  box-shadow: 0 0 0 1px rgba(246, 163, 69, 0.08), 0 24px 60px -28px rgba(246, 163, 69, 0.30);
+}
+.glow-green {
+  box-shadow: 0 0 0 1px rgba(111, 183, 155, 0.08), 0 24px 60px -28px rgba(111, 183, 155, 0.28);
+}
+
+/* Dawn gradient — the one place boldness is spent */
+.dawn-text {
+  background: linear-gradient(100deg, #f6a345, #ef7359 55%, #e87b9a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dawn-fill {
+  background: linear-gradient(100deg, #f6a345, #ef7359 60%, #e87b9a);
+}
+
+/* --------------------------------------------------------------- Animations */
+@keyframes gentle-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.82; transform: scale(1.02); }
+}
+.gentle-pulse { animation: gentle-pulse 3.4s ease-in-out infinite; }
+
+@keyframes mirror-reveal {
+  from { opacity: 0; transform: translateY(10px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.mirror-reveal { animation: mirror-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fade-in-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.fade-in-up-1 { animation: fade-in-up 0.6s cubic-bezier(0.22,1,0.36,1) 0.06s forwards; opacity: 0; }
+.fade-in-up-2 { animation: fade-in-up 0.6s cubic-bezier(0.22,1,0.36,1) 0.14s forwards; opacity: 0; }
+.fade-in-up-3 { animation: fade-in-up 0.6s cubic-bezier(0.22,1,0.36,1) 0.22s forwards; opacity: 0; }
+.fade-in-up-4 { animation: fade-in-up 0.6s cubic-bezier(0.22,1,0.36,1) 0.30s forwards; opacity: 0; }
+.fade-in-up-5 { animation: fade-in-up 0.6s cubic-bezier(0.22,1,0.36,1) 0.38s forwards; opacity: 0; }
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.slide-in { animation: slide-in 0.35s ease forwards; }
+
+/* The dawn gauge sun rising on load */
+@keyframes sun-rise {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.sun-rise { animation: sun-rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+@keyframes risk-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(214, 69, 93, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(214, 69, 93, 0); }
+}
+.risk-critical-pulse { animation: risk-pulse 2s ease-in-out infinite; }
+
+@keyframes loading-dot {
+  0%, 80%, 100% { transform: scale(0.7); opacity: 0.35; }
+  40% { transform: scale(1.15); opacity: 1; }
+}
+.loading-dot { animation: loading-dot 1.4s ease-in-out infinite; display: inline-block; }
+.loading-dot:nth-child(1) { animation-delay: 0s; }
+.loading-dot:nth-child(2) { animation-delay: 0.18s; }
+.loading-dot:nth-child(3) { animation-delay: 0.36s; }
+
+/* Hover lift — quiet */
+.hover-lift { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+.hover-lift:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.6); }
+
+/* ----------------------------------------------------------------- Controls */
+textarea { resize: vertical; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 99px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-cream);
+  cursor: pointer;
+  border: 3px solid var(--color-marigold);
+  box-shadow: 0 2px 10px rgba(246, 163, 69, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 18px rgba(246, 163, 69, 0.6);
+}
+
+/* --------------------------------------------------- Accessibility baseline */
+:focus-visible {
+  outline: 2px solid var(--color-marigold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .fade-in-up, .fade-in-up-1, .fade-in-up-2, .fade-in-up-3, .fade-in-up-4, .fade-in-up-5,
+  .mirror-reveal, .sun-rise { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+
+/* ----------------------------------------------------------- Recharts theme */
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: rgba(21, 19, 30, 0.96) !important;
+  border: 1px solid var(--color-hairline) !important;
+  border-radius: 12px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 12px !important;
+}
+.recharts-cartesian-axis-tick text { font-family: var(--font-mono); }
