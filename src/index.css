@@ -106,20 +106,6 @@ body {
   background-attachment: fixed;
 }
 
-/* Surfaces — replaces the old cold "glass" with a warm, quieter panel */
-.glass {
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(10px);
-}
-
-.glass-strong {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(14px);
-}
-
 /* Warm glow, spent with restraint (kept old class names for compatibility) */
 .glow-purple {
   box-shadow: 0 0 0 1px rgba(246, 163, 69, 0.08), 0 24px 60px -28px rgba(246, 163, 69, 0.30);

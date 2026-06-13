@@ -9,6 +9,12 @@ const BREATHING_PHASES = [
   { label: 'Hold', duration: 4 },
 ];
 
+// One phase to start the countdown on, and how long a full guided session runs.
+const INITIAL_PHASE_SECONDS = BREATHING_PHASES[0].duration;
+const SECONDS_PER_CYCLE = BREATHING_PHASES.reduce((total, p) => total + p.duration, 0);
+const SESSION_CYCLES = 4;
+const SESSION_DURATION_MS = SECONDS_PER_CYCLE * SESSION_CYCLES * 1000;
+
 const AFFIRMATIONS = [
   'Every expert was once a beginner. You are exactly where you need to be.',
   'Your mind is growing right now — even when it doesn’t feel like it.',
@@ -27,7 +33,7 @@ export function MindfulnessPanel() {
   const [activeTab, setActiveTab] = useState<'breathe' | 'affirm'>('breathe');
   const [isBreathing, setIsBreathing] = useState(false);
   const [phase, setPhase] = useState(0);
-  const [countdown, setCountdown] = useState(4);
+  const [countdown, setCountdown] = useState(INITIAL_PHASE_SECONDS);
   const [affirmIdx, setAffirmIdx] = useState(() => Math.floor(Math.random() * AFFIRMATIONS.length));
   const timers = useRef<{ tick?: ReturnType<typeof setInterval>; stop?: ReturnType<typeof setTimeout> }>({});
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -39,7 +45,7 @@ export function MindfulnessPanel() {
     timers.current = {};
     setIsBreathing(false);
     setPhase(0);
-    setCountdown(4);
+    setCountdown(INITIAL_PHASE_SECONDS);
   };
 
   useEffect(() => stopBreathing, []);
@@ -62,10 +68,10 @@ export function MindfulnessPanel() {
   const startBreathing = () => {
     setIsBreathing(true);
     setPhase(0);
-    setCountdown(4);
+    setCountdown(INITIAL_PHASE_SECONDS);
 
     let currentPhase = 0;
-    let currentCount = 4;
+    let currentCount = INITIAL_PHASE_SECONDS;
 
     timers.current.tick = setInterval(() => {
       currentCount--;
@@ -77,7 +83,7 @@ export function MindfulnessPanel() {
       setCountdown(currentCount);
     }, 1000);
 
-    timers.current.stop = setTimeout(stopBreathing, 64000);
+    timers.current.stop = setTimeout(stopBreathing, SESSION_DURATION_MS);
   };
 
   if (!isOpen) {

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useReducer, useEffect, useCallback, useMemo } from 'react';
-import type { WellnessEntry, AppView, CheckInData } from '../types/wellness';
+import type { WellnessEntry, AppView, CheckInData, AIAnalysis } from '../types/wellness';
 import { loadEntries, saveEntries, addEntry, updateEntry, loadApiKey, saveApiKey } from '../lib/storage';
 import { analyzeWellness, getDemoAnalysis } from '../lib/ai';
 import { generateId } from '../lib/utils';
@@ -119,13 +119,16 @@ export function WellnessProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'SET_ENTRIES', payload: updatedEntries });
     dispatch({ type: 'SET_VIEW', payload: 'journal' });
 
+    // Simulate a brief delay so the demo reflection feels considered.
+    const DEMO_ANALYSIS_DELAY_MS = 2000;
+
     try {
-      let analysis;
+      let analysis: AIAnalysis;
       if (state.apiKey && !state.useDemo) {
         analysis = await analyzeWellness(data, state.apiKey);
       } else {
         // Simulate delay for demo
-        await new Promise(r => setTimeout(r, 2000));
+        await new Promise(r => setTimeout(r, DEMO_ANALYSIS_DELAY_MS));
         analysis = getDemoAnalysis(data);
       }
 
