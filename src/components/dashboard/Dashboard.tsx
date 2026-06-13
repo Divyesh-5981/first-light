@@ -15,7 +15,7 @@ import { ExamPressureCard } from './ExamPressureCard';
 import { format, parseISO } from 'date-fns';
 
 export function Dashboard() {
-  const { entries, setView, loadSeedData } = useWellness();
+  const { entries, setView, loadSeedData, viewEntry } = useWellness();
   const stats = computeStats(entries);
   const recentEntries = entries
     .toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -121,7 +121,7 @@ export function Dashboard() {
             </p>
           </div>
           <div className="rounded-3xl border border-white/8 bg-dusk/50 p-5 hover-lift">
-            <div className="text-2xl mb-1.5">{stats.dominantEmotion ? getEmotionEmoji(stats.dominantEmotion) : '🌙'}</div>
+            <div className="text-2xl mb-1.5" aria-hidden="true">{stats.dominantEmotion ? getEmotionEmoji(stats.dominantEmotion) : '🌙'}</div>
             <p className="text-base font-semibold text-cream">
               {stats.dominantEmotion ? getEmotionLabel(stats.dominantEmotion) : 'No reading yet'}
             </p>
@@ -144,14 +144,14 @@ export function Dashboard() {
             </button>
           </div>
           <ResponsiveContainer width="100%" height={160}>
-            <AreaChart data={chartData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }} accessibilityLayer>
               <defs>
                 <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#f6a345" stopOpacity={0.32} />
                   <stop offset="95%" stopColor="#f6a345" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="date" tick={{ fill: '#7d7791', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <XAxis dataKey="date" tick={{ fill: '#8b85a0', fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip
                 contentStyle={{ background: 'rgba(21,19,30,0.96)', border: '1px solid #3a3352', borderRadius: 12, color: '#f4efe8' }}
                 labelStyle={{ color: '#b7b0c6' }}
@@ -159,6 +159,9 @@ export function Dashboard() {
               <Area type="monotone" dataKey="score" stroke="#f6a345" strokeWidth={2.5} fill="url(#scoreGrad)" dot={{ fill: '#ef7359', r: 3.5 }} name="Wellness" />
             </AreaChart>
           </ResponsiveContainer>
+          <p className="sr-only">
+            Wellness score over your last {chartData.length} reflections, from {chartData[0]?.score} on {chartData[0]?.date} to {chartData[chartData.length - 1]?.score} on {chartData[chartData.length - 1]?.date}.
+          </p>
         </div>
       ) : null}
 
@@ -200,10 +203,10 @@ export function Dashboard() {
           {recentEntries.map(entry => (
             <button
               key={entry.id}
-              onClick={() => setView('journal')}
+              onClick={() => viewEntry(entry)}
               className="w-full flex items-center gap-4 p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] transition-colors text-left border border-transparent hover:border-white/8"
             >
-              <span className="text-2xl shrink-0">{entry.moodEmoji}</span>
+              <span className="text-2xl shrink-0" aria-hidden="true">{entry.moodEmoji}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-cream text-sm font-medium">{formatDate(entry.date)}</span>

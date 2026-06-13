@@ -121,10 +121,10 @@ export function InsightsView() {
         <div className="rounded-3xl p-6 border border-white/8 bg-dusk/50 fade-in-up-3">
           <h3 className="font-display text-lg font-semibold text-cream mb-5">Wellness, mood & stress</h3>
           <ResponsiveContainer width="100%" height={220}>
-            <LineChart data={last7} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+            <LineChart data={last7} margin={{ top: 4, right: 8, left: -16, bottom: 0 }} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="date" tick={{ fill: '#7d7791', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: '#7d7791', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 100]} />
+              <XAxis dataKey="date" tick={{ fill: '#8b85a0', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: '#8b85a0', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 100]} />
               <Tooltip contentStyle={TOOLTIP_STYLE} />
               <Legend wrapperStyle={{ color: '#b7b0c6', fontSize: 12 }} />
               <Line type="monotone" dataKey="score" stroke="#f6a345" strokeWidth={2.5} dot={{ fill: '#f6a345', r: 4 }} name="Wellness" />
@@ -132,6 +132,9 @@ export function InsightsView() {
               <Line type="monotone" dataKey="stress" stroke="#e8623d" strokeWidth={2} dot={{ fill: '#e8623d', r: 3 }} name="Stress" strokeDasharray="5 5" />
             </LineChart>
           </ResponsiveContainer>
+          <p className="sr-only">
+            Line chart tracking wellness, mood, and stress across your last {last7.length} reflections.
+          </p>
         </div>
       ) : null}
 
@@ -145,6 +148,9 @@ export function InsightsView() {
               <Radar name="You" dataKey="value" stroke="#f6a345" fill="#f6a345" fillOpacity={0.18} strokeWidth={2} />
             </RadarChart>
           </ResponsiveContainer>
+          <p className="sr-only">
+            Radar chart of your balance: {radarData.map(d => `${d.subject} ${Math.round(d.value)}`).join(', ')}.
+          </p>
         </div>
 
         <div className="rounded-3xl p-6 border border-white/8 bg-dusk/50">
@@ -152,7 +158,7 @@ export function InsightsView() {
           <div className="space-y-3">
             {emotionData.slice(0, 5).map(em => (
               <div key={em.emotion} className="flex items-center gap-3">
-                <span className="text-lg w-6 text-center">{em.emoji}</span>
+                <span className="text-lg w-6 text-center" aria-hidden="true">{em.emoji}</span>
                 <div className="flex-1">
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-mist">{em.emotion}</span>
@@ -173,16 +179,19 @@ export function InsightsView() {
         <div className="rounded-3xl p-6 border border-white/8 bg-dusk/50 fade-in-up-5">
           <h3 className="font-display text-lg font-semibold text-cream mb-5">How the days have weighed</h3>
           <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={riskData} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+            <BarChart data={riskData} margin={{ top: 4, right: 8, left: -16, bottom: 0 }} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="name" tick={{ fill: '#7d7791', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: '#7d7791', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+              <XAxis dataKey="name" tick={{ fill: '#8b85a0', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: '#8b85a0', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
               <Bar dataKey="value" name="Days" radius={[6, 6, 0, 0]}>
                 {riskData.map(d => <Cell key={d.name} fill={d.color} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+          <p className="sr-only">
+            Bar chart of how your days have weighed: {riskData.map(d => `${d.value} ${d.name}`).join(', ')}.
+          </p>
         </div>
       ) : null}
 

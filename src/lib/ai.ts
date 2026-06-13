@@ -2,6 +2,12 @@ import type { AIAnalysis, EmotionType, RiskLevel, CheckInData } from '../types/w
 
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
 
+const EMOTIONS = new Set<EmotionType>([
+  'calm', 'motivated', 'anxious', 'stressed', 'burned_out',
+  'confused', 'hopeful', 'overwhelmed', 'self_doubt', 'determined',
+]);
+const RISK_LEVELS = new Set<RiskLevel>(['low', 'medium', 'high', 'critical']);
+
 const SYSTEM_PROMPT = `You are MindMap — an empathetic AI mental wellness companion specifically designed for Indian students preparing for high-stakes competitive exams (NEET, JEE, CUET, CAT, UPSC).
 
 Your role is to:
@@ -70,8 +76,13 @@ Provide a deep, empathetic analysis and return the JSON response.`;
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error((error as any)?.error?.message ?? `API error: ${response.status}`);
+    const body: unknown = await response.json().catch(() => ({}));
+    const message =
+      typeof body === 'object' && body !== null && 'error' in body &&
+      typeof (body as { error?: { message?: unknown } }).error?.message === 'string'
+        ? (body as { error: { message: string } }).error.message
+        : `API error: ${response.status}`;
+    throw new Error(message);
   }
 
   const result = await response.json();
@@ -79,12 +90,12 @@ Provide a deep, empathetic analysis and return the JSON response.`;
 
   if (!text) throw new Error('No response from AI. Please check your API key.');
 
-  const parsed = JSON.parse(text) as AIAnalysis;
+  const parsed = JSON.parse(text) as Partial<AIAnalysis>;
 
-  // Validate and sanitize
+  // Validate and sanitize — never trust the shape or enum values the model returns.
   return {
-    detectedEmotion: (parsed.detectedEmotion as EmotionType) ?? 'stressed',
-    riskLevel: (parsed.riskLevel as RiskLevel) ?? 'medium',
+    detectedEmotion: EMOTIONS.has(parsed.detectedEmotion as EmotionType) ? parsed.detectedEmotion as EmotionType : 'stressed',
+    riskLevel: RISK_LEVELS.has(parsed.riskLevel as RiskLevel) ? parsed.riskLevel as RiskLevel : 'medium',
     mentalScore: Math.min(100, Math.max(0, Number(parsed.mentalScore) || 50)),
     summary: parsed.summary ?? '',
     copingStrategies: Array.isArray(parsed.copingStrategies) ? parsed.copingStrategies.slice(0, 4) : [],

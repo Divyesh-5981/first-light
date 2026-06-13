@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { KeyRound, X, Eye, EyeOff, Lock } from 'lucide-react';
 import { useWellness } from '../../context/WellnessContext';
 import { cn } from '../../lib/utils';
@@ -7,6 +7,50 @@ export function ApiKeyModal() {
   const { showApiModal, toggleApiModal, apiKey, setApiKey, setUseDemo } = useWellness();
   const [inputKey, setInputKey] = useState(apiKey);
   const [showKey, setShowKey] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const previouslyFocused = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const descId = useId();
+  const inputId = useId();
+
+  // Manage focus + Escape + focus trap while the dialog is open.
+  useEffect(() => {
+    if (!showApiModal) return;
+
+    previouslyFocused.current = document.activeElement as HTMLElement | null;
+    inputRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        toggleApiModal(false);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable || focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused.current?.focus();
+    };
+  }, [showApiModal, toggleApiModal]);
 
   if (!showApiModal) return null;
 
@@ -22,24 +66,35 @@ export function ApiKeyModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-night/70 backdrop-blur-sm" onClick={() => toggleApiModal(false)} />
+      <div
+        className="absolute inset-0 bg-night/70 backdrop-blur-sm"
+        onClick={() => toggleApiModal(false)}
+        aria-hidden="true"
+      />
 
-      <div className="relative rounded-3xl p-6 w-full max-w-md border border-white/10 bg-dusk shadow-2xl fade-in-up">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        className="relative rounded-3xl p-6 w-full max-w-md border border-white/10 bg-dusk shadow-2xl fade-in-up"
+      >
         <button
           onClick={() => toggleApiModal(false)}
-          aria-label="Close"
-          className="absolute top-4 right-4 text-faint hover:text-cream transition-colors"
+          aria-label="Close dialog"
+          className="absolute top-3 right-3 grid place-items-center w-9 h-9 rounded-lg text-faint hover:text-cream hover:bg-white/5 transition-colors"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" aria-hidden="true" />
         </button>
 
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-2xl bg-marigold/14 flex items-center justify-center">
-            <KeyRound className="w-5 h-5 text-marigold" strokeWidth={2} />
+            <KeyRound className="w-5 h-5 text-marigold" strokeWidth={2} aria-hidden="true" />
           </div>
           <div>
-            <h3 className="font-display text-lg font-semibold text-cream">Connect the AI</h3>
-            <p className="text-faint text-xs">Use your own Gemini key for live reflections</p>
+            <h2 id={titleId} className="font-display text-lg font-semibold text-cream">Connect the AI</h2>
+            <p id={descId} className="text-faint text-xs">Use your own Gemini key for live reflections</p>
           </div>
         </div>
 
@@ -47,27 +102,32 @@ export function ApiKeyModal() {
           'flex items-center gap-2 p-3 rounded-xl border mb-5 text-sm',
           apiKey ? 'bg-jade/8 border-jade/20 text-jade' : 'bg-marigold/8 border-marigold/20 text-marigold'
         )}>
-          <span className={cn('w-2 h-2 rounded-full', apiKey ? 'bg-jade' : 'bg-marigold animate-pulse')} />
+          <span className={cn('w-2 h-2 rounded-full', apiKey ? 'bg-jade' : 'bg-marigold animate-pulse')} aria-hidden="true" />
           {apiKey ? 'Gemini connected' : 'Running in demo mode'}
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="eyebrow block mb-2">Google Gemini API key</label>
+            <label htmlFor={inputId} className="eyebrow block mb-2">Google Gemini API key</label>
             <div className="relative">
               <input
+                id={inputId}
+                ref={inputRef}
                 type={showKey ? 'text' : 'password'}
                 value={inputKey}
                 onChange={e => setInputKey(e.target.value)}
                 placeholder="AIzaSy…"
-                className="w-full bg-night/50 border border-white/10 rounded-xl px-4 py-3 text-cream/90 placeholder-faint text-sm focus:outline-none focus:border-marigold/40 transition-all"
+                autoComplete="off"
+                className="w-full bg-night/50 border border-white/10 rounded-xl px-4 py-3 pr-12 text-cream/90 placeholder-faint text-sm focus:outline-none focus:border-marigold/40 transition-all"
               />
               <button
+                type="button"
                 onClick={() => setShowKey(v => !v)}
-                aria-label={showKey ? 'Hide key' : 'Show key'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-cream transition-colors"
+                aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                aria-pressed={showKey}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 grid place-items-center w-9 h-9 rounded-lg text-faint hover:text-cream hover:bg-white/5 transition-colors"
               >
-                {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showKey ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -104,7 +164,7 @@ export function ApiKeyModal() {
         </div>
 
         <p className="flex items-center justify-center gap-1.5 text-faint text-xs mt-4">
-          <Lock className="w-3 h-3" /> Stored only in this browser
+          <Lock className="w-3 h-3" aria-hidden="true" /> Stored only in this browser
         </p>
       </div>
     </div>

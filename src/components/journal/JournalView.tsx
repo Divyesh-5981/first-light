@@ -4,7 +4,7 @@ import { AIResponseCard } from './AIResponseCard';
 import { cn, formatDate, getRiskColor, getRiskLabel } from '../../lib/utils';
 
 export function JournalView() {
-  const { entries, setView, lastAnalyzedEntry } = useWellness();
+  const { entries, setView, lastAnalyzedEntry, viewEntry } = useWellness();
   const sortedEntries = entries.toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const latestEntry = lastAnalyzedEntry ?? sortedEntries[0];
 
@@ -44,18 +44,22 @@ export function JournalView() {
         </div>
 
         <div className="space-y-3 fade-in-up-2">
-          <p className="eyebrow px-1">All entries</p>
-          {sortedEntries.map(entry => (
+          <p className="eyebrow px-1" id="all-entries-label">All entries</p>
+          <div className="space-y-3" role="group" aria-labelledby="all-entries-label">
+          {sortedEntries.map(entry => {
+            const selected = latestEntry?.id === entry.id;
+            return (
             <button
               key={entry.id}
-              onClick={() => setView('journal')}
+              onClick={() => viewEntry(entry)}
+              aria-current={selected ? 'true' : undefined}
               className={cn(
                 'w-full text-left rounded-2xl p-4 border transition-all hover-lift',
-                latestEntry?.id === entry.id ? 'border-marigold/30 bg-marigold/6' : 'border-white/7 bg-dusk/40 hover:border-white/15'
+                selected ? 'border-marigold/30 bg-marigold/6' : 'border-white/7 bg-dusk/40 hover:border-white/15'
               )}
             >
               <div className="flex items-center gap-3">
-                <span className="text-2xl">{entry.moodEmoji}</span>
+                <span className="text-2xl" aria-hidden="true">{entry.moodEmoji}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-cream text-sm font-medium">{formatDate(entry.date)}</p>
                   {entry.aiAnalysis ? (
@@ -65,7 +69,7 @@ export function JournalView() {
                   ) : null}
                   {entry.isAnalyzing ? (
                     <span className="text-xs text-marigold flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 bg-marigold rounded-full animate-pulse" /> Reading…
+                      <span className="w-1.5 h-1.5 bg-marigold rounded-full animate-pulse" aria-hidden="true" /> Reading…
                     </span>
                   ) : null}
                 </div>
@@ -74,7 +78,9 @@ export function JournalView() {
                 <p className="text-faint text-xs mt-2 line-clamp-2 leading-relaxed">{entry.journalText}</p>
               ) : null}
             </button>
-          ))}
+            );
+          })}
+          </div>
         </div>
       </div>
     </div>

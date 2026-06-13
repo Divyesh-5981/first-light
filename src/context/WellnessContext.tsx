@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, useCallback, useMemo } from 'react';
 import type { WellnessEntry, AppView, CheckInData } from '../types/wellness';
 import { loadEntries, saveEntries, addEntry, updateEntry, loadApiKey, saveApiKey } from '../lib/storage';
 import { analyzeWellness, getDemoAnalysis } from '../lib/ai';
@@ -56,6 +56,7 @@ interface WellnessContextType extends WellnessState {
   setApiKey: (key: string) => void;
   submitCheckIn: (data: CheckInData) => Promise<void>;
   deleteEntry: (id: string) => void;
+  viewEntry: (entry: WellnessEntry) => void;
   toggleApiModal: (open: boolean) => void;
   loadSeedData: () => void;
   clearError: () => void;
@@ -128,10 +129,9 @@ export function WellnessProvider({ children }: { children: React.ReactNode }) {
         analysis = getDemoAnalysis(data);
       }
 
-      const finalEntry: WellnessEntry = { ...newEntry, aiAnalysis: analysis, isAnalyzing: false };
       const finalEntries = updateEntry(newEntry.id, { aiAnalysis: analysis, isAnalyzing: false });
       dispatch({ type: 'SET_ENTRIES', payload: finalEntries });
-      dispatch({ type: 'SET_LAST_ANALYZED', payload: finalEntry });
+      dispatch({ type: 'SET_LAST_ANALYZED', payload: { ...newEntry, aiAnalysis: analysis, isAnalyzing: false } });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to analyze. Please check your API key.';
       dispatch({ type: 'SET_ERROR', payload: msg });
@@ -140,7 +140,7 @@ export function WellnessProvider({ children }: { children: React.ReactNode }) {
       const analysis = getDemoAnalysis(data);
       const finalEntries = updateEntry(newEntry.id, { aiAnalysis: analysis, isAnalyzing: false });
       dispatch({ type: 'SET_ENTRIES', payload: finalEntries });
-      dispatch({ type: 'SET_LAST_ANALYZED', payload: { ...newEntry, aiAnalysis: analysis } });
+      dispatch({ type: 'SET_LAST_ANALYZED', payload: { ...newEntry, aiAnalysis: analysis, isAnalyzing: false } });
     } finally {
       dispatch({ type: 'SET_ANALYZING', payload: false });
     }
@@ -152,24 +152,32 @@ export function WellnessProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'SET_ENTRIES', payload: entries });
   }, []);
 
+  const viewEntry = useCallback((entry: WellnessEntry) => {
+    dispatch({ type: 'SET_LAST_ANALYZED', payload: entry });
+    dispatch({ type: 'SET_VIEW', payload: 'journal' });
+  }, []);
+
   const loadSeedData = useCallback(() => {
     const seed = generateSeedData();
     saveEntries(seed);
     dispatch({ type: 'SET_ENTRIES', payload: seed });
   }, []);
 
+  const value = useMemo<WellnessContextType>(() => ({
+    ...state,
+    setView,
+    setApiKey,
+    submitCheckIn,
+    deleteEntry: handleDeleteEntry,
+    viewEntry,
+    toggleApiModal,
+    loadSeedData,
+    clearError,
+    setUseDemo,
+  }), [state, setView, setApiKey, submitCheckIn, handleDeleteEntry, viewEntry, toggleApiModal, loadSeedData, clearError, setUseDemo]);
+
   return (
-    <WellnessContext.Provider value={{
-      ...state,
-      setView,
-      setApiKey,
-      submitCheckIn,
-      deleteEntry: handleDeleteEntry,
-      toggleApiModal,
-      loadSeedData,
-      clearError,
-      setUseDemo,
-    }}>
+    <WellnessContext.Provider value={value}>
       {children}
     </WellnessContext.Provider>
   );

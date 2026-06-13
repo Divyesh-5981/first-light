@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ArrowLeft, ArrowRight, Lock, Sparkles, Zap, BatteryMedium, Moon, Flame, Waves, Wind } from 'lucide-react';
 import { useWellness } from '../../context/WellnessContext';
 import type { MoodEmoji } from '../../types/wellness';
@@ -59,10 +59,20 @@ export function CheckIn() {
       <div className="mb-7 fade-in-up">
         <p className="eyebrow mb-2">Daily check-in · about two minutes</p>
         <h2 className="font-display text-3xl font-semibold text-cream">{STEP_LABELS[step - 1]}</h2>
+        <p className="sr-only" role="status" aria-live="polite">
+          Step {step} of 3: {STEP_LABELS[step - 1]}
+        </p>
       </div>
 
       {/* Progress */}
-      <div className="flex items-center gap-3 mb-8">
+      <div
+        className="flex items-center gap-3 mb-8"
+        role="progressbar"
+        aria-valuemin={1}
+        aria-valuemax={3}
+        aria-valuenow={step}
+        aria-label={`Check-in progress, step ${step} of 3`}
+      >
         {[1, 2, 3].map(sNum => (
           <div key={sNum} className="flex-1">
             <div className={cn('h-1 rounded-full transition-all duration-500', step >= sNum ? 'dawn-fill' : 'bg-white/8')} />
@@ -76,11 +86,14 @@ export function CheckIn() {
           <div className="rounded-3xl border border-white/8 bg-dusk/50 p-6">
             <h3 className="font-display text-xl font-semibold text-cream mb-1.5">Where are you right now?</h3>
             <p className="text-faint text-sm mb-6">Pick the face that feels closest. There's no wrong answer.</p>
-            <div className="grid grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-5 gap-2.5" role="group" aria-label="How you feel right now">
               {MOOD_OPTIONS.map(mood => (
                 <button
                   key={mood.emoji}
+                  type="button"
                   onClick={() => setSelectedMood(mood)}
+                  aria-pressed={selectedMood?.emoji === mood.emoji}
+                  aria-label={mood.label}
                   className={cn(
                     'flex flex-col items-center gap-2 p-3 rounded-2xl border transition-all duration-200',
                     selectedMood?.emoji === mood.emoji
@@ -88,7 +101,7 @@ export function CheckIn() {
                       : 'border-white/6 hover:border-white/20 hover:bg-white/4'
                   )}
                 >
-                  <span className="text-3xl">{mood.emoji}</span>
+                  <span className="text-3xl" aria-hidden="true">{mood.emoji}</span>
                   <span className="text-[0.7rem] text-mist font-medium">{mood.label}</span>
                 </button>
               ))}
@@ -97,11 +110,13 @@ export function CheckIn() {
 
           <div className="rounded-3xl border border-white/8 bg-dusk/50 p-5">
             <p className="eyebrow mb-3">What you're preparing for</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Exam you are preparing for">
               {EXAMS.map(exam => (
                 <button
                   key={exam}
+                  type="button"
                   onClick={() => setExamFocus(exam)}
+                  aria-pressed={examFocus === exam}
                   className={cn(
                     'px-4 py-1.5 rounded-full text-sm font-medium border transition-all',
                     examFocus === exam
@@ -150,18 +165,20 @@ export function CheckIn() {
       {step === 3 ? (
         <div className="fade-in-up space-y-4">
           <div className="rounded-3xl border border-white/8 bg-dusk/50 p-6">
-            <h3 className="font-display text-xl font-semibold text-cream leading-snug mb-1.5">{JOURNAL_PROMPTS[promptIdx]}</h3>
-            <p className="text-faint text-xs mb-4">Write freely. No grades, no judgment — only you can see this.</p>
+            <h3 id="journal-prompt" className="font-display text-xl font-semibold text-cream leading-snug mb-1.5">{JOURNAL_PROMPTS[promptIdx]}</h3>
+            <p id="journal-hint" className="text-faint text-xs mb-4">Write freely. No grades, no judgment — only you can see this.</p>
             <textarea
               value={journalText}
               onChange={e => setJournalText(e.target.value)}
               placeholder="Start anywhere. Let it out…"
+              aria-labelledby="journal-prompt"
+              aria-describedby="journal-hint"
               className="w-full bg-night/40 border border-white/10 rounded-2xl p-4 text-cream/90 placeholder-faint text-[0.95rem] leading-relaxed focus:outline-none focus:border-marigold/40 focus:bg-night/60 transition-all min-h-[190px]"
             />
             <div className="flex items-center justify-between mt-3">
-              <p className="eyebrow">{journalText.length} characters</p>
+              <p className="eyebrow" aria-live="polite">{journalText.length} characters</p>
               {journalText.length < 10 ? (
-                <p className="text-xs text-marigold/80">A few sentences help it understand you</p>
+                <p className="text-xs text-marigold">A few sentences help it understand you</p>
               ) : null}
             </div>
           </div>
@@ -206,7 +223,7 @@ export function CheckIn() {
           >
             {isAnalyzing ? (
               <>
-                <span className="flex gap-1">
+                <span className="flex gap-1" aria-hidden="true">
                   {[0, 1, 2].map(i => (
                     <span key={i} className="loading-dot w-1.5 h-1.5 rounded-full bg-night" />
                   ))}
@@ -215,7 +232,7 @@ export function CheckIn() {
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4" strokeWidth={2.4} /> Reflect with AI
+                <Sparkles className="w-4 h-4" strokeWidth={2.4} aria-hidden="true" /> Reflect with AI
               </>
             )}
           </button>
@@ -236,20 +253,22 @@ interface SliderProps {
 
 function SliderInput({ label, value, onChange, lowLabel, highLabel, icon: Icon }: SliderProps) {
   const pct = ((value - 1) / 9) * 100;
+  const sliderId = useId();
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <span className="text-mist text-sm font-medium">{label}</span>
+        <label htmlFor={sliderId} className="text-mist text-sm font-medium">{label}</label>
         <div className="flex items-center gap-2">
-          <Icon className="w-4 h-4 text-marigold" strokeWidth={2} />
+          <Icon className="w-4 h-4 text-marigold" strokeWidth={2} aria-hidden="true" />
           <span className="font-display text-cream font-semibold text-xl tnum">{value}</span>
           <span className="text-faint text-sm">/ 10</span>
         </div>
       </div>
       <input
+        id={sliderId}
         type="range" min={1} max={10} value={value}
         onChange={e => onChange(Number(e.target.value))}
-        aria-label={label}
+        aria-valuetext={`${value} out of 10 — ${lowLabel} to ${highLabel}`}
         className="w-full"
         style={{ background: `linear-gradient(to right, #f6a345 ${pct}%, rgba(255,255,255,0.08) ${pct}%)` }}
       />

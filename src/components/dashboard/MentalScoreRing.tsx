@@ -32,8 +32,13 @@ export function MentalScoreRing({ score, size = 168 }: Props) {
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} viewBox="0 0 120 120" className="-rotate-90">
+      <div
+        className="relative"
+        style={{ width: size, height: size }}
+        role="img"
+        aria-label={`Wellness score ${Math.round(s)} out of 100 — ${label}`}
+      >
+        <svg width={size} height={size} viewBox="0 0 120 120" className="-rotate-90" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id="dawn-arc" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#f6a345" />
@@ -78,7 +83,7 @@ export function MentalScoreRing({ score, size = 168 }: Props) {
         </svg>
 
         {/* Center readout */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center sun-rise">
+        <div className="absolute inset-0 flex flex-col items-center justify-center sun-rise" aria-hidden="true">
           <span className="font-display dawn-text font-semibold tabular-nums leading-none" style={{ fontSize: size * 0.30 }}>
             {Math.round(s)}
           </span>
